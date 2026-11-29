@@ -11,7 +11,7 @@
 
 ## Quick Install
 
-Edit `config.conf` first. It holds the peer address, sender name, VBAN port, card id, and X3 sink.
+Edit `config.conf` first. It holds the peer address, sender name, VBAN ports, card id, and X3 sink.
 
 ```bash
 sudo make            # VBAN host (default)
@@ -25,7 +25,7 @@ sudo make all
 
 `sudo make host` masks the sddm user's audio units so the login greeter cannot take the X3 or bind the VBAN port.
 
-The four value-driven configs are rendered into `/etc`, not symlinked. Re-run `sudo make host` after editing `config.conf`. Revert with `sudo make revert-host`, `revert-sender`, `revert-bluetooth`, or `revert-vinyl`.
+The value-driven configs are rendered into `/etc`, not symlinked. Re-run `sudo make host` after editing `config.conf`. Revert with `sudo make revert-host`, `revert-sender`, `revert-bluetooth`, or `revert-vinyl`.
 
 ## Channel Order And The "Swap" Myth
 
@@ -79,11 +79,18 @@ The `channelmix.*` properties only activate when PipeWire converts between chann
 
 ## VBAN
 
-Configs: [configs/vban-recv.conf](configs/vban-recv.conf) (receiver), [configs/vban-send.conf](configs/vban-send.conf) (sender)
+Configs: [configs/vban-recv.conf](configs/vban-recv.conf) (Linux receiver), [configs/vban-recv-windows.conf](configs/vban-recv-windows.conf) (Windows receiver), [configs/vban-send.conf](configs/vban-send.conf) (Linux sender)
 
-PipeWire's built-in VBAN modules stream audio over UDP at low latency (~5-20ms). The receiver runs on the machine with the X3, listening on `VBAN_PORT` from `config.conf` (default 6980). The sender runs on the source machine.
+PipeWire's built-in VBAN modules stream audio over UDP at low latency (~5-20ms). Two receivers run on the machine with the X3:
 
-Both sender and receiver use 5 channels `[FL FR RL RR LFE]` matching the unified-upmix sink. The sender's game audio (5.1) gets FC folded into FL/FR by PipeWire's channel mixer. The receiver connects directly to `unified-upmix` with no additional upmix.
+| Receiver | Port | Node | Wire layout |
+|----------|------|------|-------------|
+| Linux receiver | `VBAN_PORT` (6980) | `vban-receiver` | 5 channels `[FL FR RL RR LFE]` |
+| Windows Voicemeeter receiver | `VBAN_PORT_WINDOWS` (6981) | `vban-receiver-windows` | packet count: 2, 6, or 8 |
+
+The Linux receiver keeps the 5-channel layout because its sender folds 5.1 to 4.1 before VBAN. The Windows receiver follows the packet count and lets PipeWire assign the canonical layout: 2 becomes stereo, 6 becomes 5.1, 8 becomes 7.1. The sink folds FC into FL/FR and maps LFE to AUX3.
+
+Windows must not send 5 channels. VBAN has no channel map, so 5 is ambiguous between 5.0 and the 4.1 order above. Use 6 or 8.
 
 ### Sender (Linux)
 
@@ -98,6 +105,17 @@ The sender creates a sink named "Opti VBAN 5.1". Route app audio to it via pavuc
 The sender config includes `channelmix.mix-lfe = true` and `lfe-cutoff = 80` so LFE is mixed from low frequencies even with stereo sources.
 
 Tune latency with `sess.latency.msec` (5ms for wired LAN, 20ms default). `HOST_ADDR` must resolve via mDNS (Avahi) — fall back to IP if it doesn't.
+
+### Sender (Windows, Voicemeeter)
+
+1. In Windows Sound, select Voicemeeter Input, open Configure, and set 5.1.
+2. In Voicemeeter, set the VBAN bus to Normal mode.
+3. In the VBAN dialog, send the bus to `HOST_ADDR:VBAN_PORT_WINDOWS` (default `opti.local:6981`) with 6 or 8 channels.
+4. In a 5.1 game, the rear speakers carry the game's own rear channels.
+
+Use 6 channels to match the wire to 5.1. Use 8 if Voicemeeter sends the full bus. Do not use 5.
+
+The receiver maps 5.1 to `[FL FR FC LFE RL RR]`. The sink folds FC into FL/FR because the X3 has no center. LFE goes to AUX3.
 
 ## Manual Install
 

@@ -36,8 +36,16 @@ remixing. Each logical channel therefore lands on one aux port:
 | RR | aux5 | rear right |
 | LFE | aux3 | sub |
 
-The VBAN stream uses the same 5-channel layout, so sender and receiver agree
-on channel order. No conversion happens on the receiver side.
+The Linux VBAN stream uses the same 5-channel layout, so sender and receiver
+agree on channel order. No conversion happens on the receiver side. It
+listens on `VBAN_PORT` (6980) as node `vban-receiver`.
+
+The Windows VBAN stream carries a canonical layout instead: 6 channels for
+5.1 (`FL FR FC LFE RL RR`) or 8 for 7.1. Its receiver listens on
+`VBAN_PORT_WINDOWS` (6981) as node `vban-receiver-windows`. The
+unified-upmix sink folds FC into FL/FR and maps LFE to AUX3. The Windows
+sender must not send 5 channels, because VBAN has no channel map and 5 is
+ambiguous between 5.0 and the 4.1 order above.
 
 ## The amixer label trap
 

@@ -17,6 +17,9 @@ log "speaker volume"
 amixer -c "$CARD_ID" cget numid=13 2>/dev/null | sed -n "3p" || true
 log "links"
 as_user pw-link -l 2>/dev/null | grep -A1 "unified-upmix-output" || true
+log "vban receivers"
+ls /etc/pipewire/pipewire.conf.d/vban-recv*.conf 2>/dev/null || echo "no configs"
+as_user pw-cli ls Node 2>/dev/null | grep -E 'node.name = "vban-receiver' || echo "no nodes"
 log "units"
 systemctl is-active alsa-restore-delayed.timer 2>/dev/null || true
 

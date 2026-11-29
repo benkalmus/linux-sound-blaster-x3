@@ -88,6 +88,7 @@ render() {
         -e "s|@HOST_ADDR@|$HOST_ADDR|g" \
         -e "s|@SENDER_NAME@|$SENDER_NAME|g" \
         -e "s|@VBAN_PORT@|$VBAN_PORT|g" \
+        -e "s|@VBAN_PORT_WINDOWS@|$VBAN_PORT_WINDOWS|g" \
         -e "s|@X3_SINK@|$X3_SINK|g" \
         -e "s|@CARD_ID@|$CARD_ID|g" \
         -e "s|@USER_NAME@|$USER_NAME|g" \

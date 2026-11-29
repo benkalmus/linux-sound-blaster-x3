@@ -60,6 +60,7 @@ as_user pactl set-card-profile "$card" pro-audio
 log "installing the host configs"
 render "$REPO/configs/unified-upmix-sink.conf" /etc/pipewire/pipewire.conf.d/unified-upmix-sink.conf
 render "$REPO/configs/vban-recv.conf" /etc/pipewire/pipewire.conf.d/vban-recv.conf
+render "$REPO/configs/vban-recv-windows.conf" /etc/pipewire/pipewire.conf.d/vban-recv-windows.conf
 link_config "$REPO/configs/pipewire-pulse-upmix.conf" /etc/pipewire/pipewire-pulse.conf.d/upmix.conf
 link_config "$REPO/configs/client-upmix.conf" /etc/pipewire/client.conf.d/upmix.conf
 link_config "$REPO/configs/61-vban-route.conf" /etc/wireplumber/wireplumber.conf.d/61-vban-route.conf
